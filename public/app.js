@@ -1,11 +1,6 @@
 const $=id=>document.getElementById(id)
 let movie=false,seq=0,blobs=[],width=innerWidth
 function reset(){
- if(document.body.classList.contains('series')){
- document.body.classList.remove('series');$('catalog').hidden=true
- $('p1').replaceChildren();$('p2').replaceChildren()
- history.replaceState(null,'',location.pathname+location.search)
- }
  $('stage').classList.remove('embedded');document.body.classList.remove("focus");
  seq++;$('stage').replaceChildren();blobs.forEach(x=>URL.revokeObjectURL(x));blobs=[]
  $('bar').style.display='none';$('msg').textContent=''
@@ -55,54 +50,7 @@ function show(list){
 $('files').onchange=e=>{
  reset();blobs=Array.from(e.target.files).sort((a,b)=>a.name.localeCompare(b.name,'vi',{numeric:true})).map(f=>URL.createObjectURL(f));e.target.value='';if(blobs.length)show(blobs)
 }
-const example='https://moviekhhd.biz/watch?id=10107'
-const episodes='l_4renuZQ zm1UsFx86 AfMrN_fRM IrHCfg83c 1AnbI-wPn IKFHHxxrA DuidWlXXz J1mbSg5VA gXJbKmL3H ghgny5onv UfQk1LJip tn55ENBZs adWsm1kV4a 7PBBvPWgs sQJSNaq4e Q6xtuBikX3 jdH8cBEw8 KCCJ-SPmp FXeLGK-lO aim37M04V cANL1Cb-B'.split(' ')
-let alternate=location.hash.endsWith('-alt')
-function series(ep=1){
- if(!Number.isInteger(ep)||ep<1||ep>episodes.length)ep=1
- mode(true);$('url').value=example
- document.body.classList.add('series')
- $('catalog').hidden=false
- $('bar').style.display='flex'
- $('minus').hidden=$('plus').hidden=true
- $('prev').hidden=$('next').hidden=false
- $('prev').disabled=ep===1;$('next').disabled=ep===episodes.length
- $('prev').onclick=()=>series(ep-1);$('next').onclick=()=>series(ep+1)
- $('msg').textContent='I Have Five Older Sisters'
- $('episode').textContent='Phần '+(ep<=11?1:2)+'  ·  Tập '+ep+' / 21'
- $('stage').classList.add('embedded')
- const f=document.createElement('iframe')
- f.title='Tập '+ep
- f.setAttribute('sandbox','allow-scripts allow-same-origin')
- f.allow='fullscreen; picture-in-picture';f.allowFullscreen=true
- f.referrerPolicy='no-referrer'
- f.src=(alternate?'https://moviekhhd.biz/player_code.php?v=':'https://abyssplayer.com/?v=')+episodes[ep-1]
- const notice=$('notice')
- notice.textContent='Đang mở trình phát…'
- const help=()=>{if(f.isConnected)notice.textContent='Nếu khung trống, chọn “'+(alternate?'Trực tiếp':'Qua MovieKHHD')+'” để thử lại cùng tập.'}
- f.addEventListener('load',help)
- setTimeout(help,7000)
- for(const [id,alt] of [['original',false],['alternate',true]]){
- const btn=$(id)
- btn.classList.toggle('on',alt===alternate)
- btn.setAttribute('aria-pressed',String(alt===alternate))
- btn.onclick=()=>{alternate=alt;series(ep)}
- }
- $('stage').append(f)
- for(let i=0;i<episodes.length;i++){
- const b=document.createElement('button')
- b.textContent=String(i+1).padStart(2,'0');b.setAttribute('aria-label','Tập '+(i+1))
- b.setAttribute('aria-pressed',String(i+1===ep))
- if(i+1===ep)b.className='on'
- b.onclick=()=>series(i+1)
- $(i<11?'p1':'p2').append(b)
- }
- $('refresh').onclick=()=>series(ep)
- history.replaceState(null,'','#10107-'+ep+(alternate?'-alt':''))
- window.scrollTo(0,0)
-}
 function embedPage(){
- if($('url').value.trim()===example)return series()
 
  reset()
  let u
@@ -124,8 +72,6 @@ function embedPage(){
  $('msg').scrollIntoView()
 }
 $('embed').onclick=embedPage
-$('sample').onclick=()=>{$('url').value=example;embedPage()}
-if(/^#10107(-[0-9]+)?(-alt)?$/.test(location.hash))series(Number(location.hash.split('-')[1])||1)
 $('form').onsubmit=async e=>{
  e.preventDefault();reset();let token=seq
  try{

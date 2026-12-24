@@ -11,22 +11,4 @@ body{width:min(91%,760px);padding-bottom:env(safe-area-inset-bottom)}header b{di
 .focus #stage.embedded{height:100dvh}
 #msg{line-height:1.5}
 
-.series section,.series details,.series.focus #catalog{display:none}
-.series header{padding:12px 0}
-.series #msg{font-weight:700;color:white;font-size:21px;margin:8px 0}
-.series #bar{gap:5px;margin:10px 0}
-.series #bar button{font-size:14px;min-height:44px}
-.series:not(.focus) #stage{height:auto;aspect-ratio:16/9}
-.series:not(.focus) #stage{position:relative;height:min(51.1875vw,427.5px)}
-.series:not(.focus) #stage iframe{position:absolute;inset:0;height:100%;width:100%}
-#catalog #choices{display:flex;gap:8px}
-#choices button{flex:1}
-#notice{font-size:14px;margin:8px 0 14px}
-.series.focus #stage{padding-top:calc(62px + env(safe-area-inset-top))}
-.series.focus #bar{padding-top:calc(8px + env(safe-area-inset-top));margin:0}
-#catalog{padding:14px 0 40px}
-#catalog aside{display:flex;align-items:center;justify-content:space-between;color:#bcf6cf}
-#catalog h3{font-size:15px;margin:16px 0 8px}
-#catalog div{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:7px}
-#catalog button{padding:11px 8px;min-height:44px}
 .version{justify-content:center;color:#b5c2c2;font-size:13px;margin:28px 0}

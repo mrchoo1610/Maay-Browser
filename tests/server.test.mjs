@@ -16,6 +16,9 @@ try{
  assert.match(script.headers.get('content-type'),/javascript/)
  const code=await script.text()
  new Function(code)
+ for (const [,id] of code.matchAll(/\$\('([^']+)'\)/g)) {
+   assert(html.includes('id="'+id+'"') || html.includes('id='+id+'>') || html.includes('id='+id+' '), 'Missing element: '+id)
+ }
  assert(code.includes('X-Maay'))
  assert.match((await get('/styles.css')).headers.get('content-type'),/^text\/css/)
  const manifest=await (await get('/manifest.webmanifest')).json()

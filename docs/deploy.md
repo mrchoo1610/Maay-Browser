@@ -17,7 +17,7 @@ Mục tiêu là mở Maay bằng một tên miền HTTPS riêng trên Safari, đ
 
 | Tệp | Vai trò |
 |---|---|
-| `public/index.html`, `public/styles.css`, `public/app.js` | Giao diện, CSS, JavaScript, danh sách tập và khung phát |
+| `public/index.html`, `public/styles.css`, `public/app.js` | Giao diện, CSS, JavaScript, khung phát |
 | `public/icon.png`, `public/manifest.webmanifest` | Biểu tượng và cấu hình ứng dụng web |
 | `server/server.mjs` | Máy chủ Node.js thay cho Worker của bản ChatGPT Sites |
 | `tests/server.test.mjs` | Kiểm thử cục bộ, dùng cổng tạm |
@@ -29,7 +29,6 @@ iPhone kết nối Caddy qua HTTPS. Caddy xác thực người dùng, chuyển t
 
 - Không cần cơ sở dữ liệu, npm install, .NET, Chromium hoặc Playwright. Không có tính năng tải phim về server, xem ngoại tuyến hay đồng bộ lịch sử.
 - Trình đọc lấy ảnh có trong HTML ban đầu. Trang cần JavaScript, cookie đăng nhập hoặc chống tải ngoài có thể không hoạt động.
-- Phim mẫu có 21 mã tập lưu trong giao diện. Hai chế độ dùng cùng nguồn phát cuối, mỗi chế độ có đường nhúng khác nhau. Không tự dò tập mới cho mọi website.
 - Khung hạn chế mở popup và điều hướng trang cha. Quảng cáo bên trong khung vẫn có thể xuất hiện. Không chạm vào lời mời cấp quyền lạ. Chỉ dùng nguồn bạn tin cậy và có quyền sử dụng.
 - Đổi máy chủ không đảm bảo xử lý được lỗi màn hình đen trên Safari. Xem mục 9.
 
@@ -88,7 +87,7 @@ sudo docker compose build --pull maay
 sudo docker run --rm -v "$PWD:/work:ro" -w /work node:24-alpine node tests/server.test.mjs
 ```
 
-Kết quả kiểm thử mong đợi là `PASS`. Bản mặc định cho phép phim mẫu, URL media trực tiếp, nhúng và tệp trên thiết bị. Để đọc từ một trang HTML, thêm nguồn theo mục 8. Nếu có proxy sẵn, chuyển thẳng sang mục 7.
+Kết quả kiểm thử mong đợi là `PASS`. Bản mặc định cho phép URL media trực tiếp, nhúng và tệp trên thiết bị. Để đọc từ một trang HTML, thêm nguồn theo mục 8. Nếu có proxy sẵn, chuyển thẳng sang mục 7.
 
 ## 5. Caddy, HTTPS và đăng nhập cho VPS mới
 
@@ -143,15 +142,12 @@ Mong đợi lần lượt 401, `ok`, JSON có tên Maay và 403. Nếu chưa nh�
 
 1. Trên Safari mở `https://maay.example.com/` và đăng nhập. Kiểm tra biểu tượng và tên Maay 3.1.
 2. Chọn Chia sẻ → Thêm vào MH chính → bật Mở dưới dạng ứng dụng web nếu có → Thêm. Có thể cần đăng nhập lại lần đầu mở từ biểu tượng.
-3. Mở chế độ Xem phim, chọn tệp MP4 tương thích có sẵn để kiểm tra phát nội bộ trước. Sau đó thử phim mẫu. Chọn tập, thử Trước, Tiếp, Tải lại tập và xoay ngang.
+3. Mở chế độ Xem phim, chọn tệp MP4 tương thích có sẵn để kiểm tra phát nội bộ trước. Thử xoay ngang và nhúng một trang video của bạn.
 4. Để thử đọc truyện, chọn nhiều ảnh tên 01.jpg, 02.jpg hoặc dùng URL của một chương đã cho phép.
 
 | Đường dẫn sau tên miền | Kết quả |
 |---|---|
 | `/` | Trang chủ |
-| `/#10107-1` | Tập 1 trực tiếp |
-| `/#10107-1-alt` | Tập 1 qua MovieKHHD |
-| `/#10107-5` | Tập 5 |
 | `/healthz` | Tình trạng Node.js, không kiểm tra nguồn phim |
 
 Biểu tượng Maay trên tên miền ChatGPT cũ vẫn trỏ về bản cũ. Hãy thêm biểu tượng mới từ tên miền riêng.
@@ -199,7 +195,7 @@ Chạy Node.js bằng lệnh ở mục 2 trên máy Windows Server. Dùng tài k
 
 Nếu IIS đã có ARR và URL Rewrite, bật proxy trong ARR, tạo website riêng với HTTPS binding, bật xác thực cho website và tắt Anonymous Authentication. Tạo inbound rule khớp `(.*)`, action Rewrite tới `http://127.0.0.1:3000/{R:1}`, giữ query string. Bảo đảm header X-Maay được chuyển tiếp. Không đặt thư mục mã nguồn làm thư mục tĩnh công khai. Kiểm tra mục 6 bằng curl.exe. Nhánh IIS là hướng dẫn tích hợp, chưa có tập lệnh tự cài dịch vụ.
 
-## 8. Thêm nguồn, bảo vệ API và thay phim mẫu
+## 8. Thêm nguồn và bảo vệ API
 
 Trên Linux, mở `nano .env`. Ví dụ nếu bạn quản lý hai tên miền sau, đặt một dòng rồi thay bằng tên thật.
 
@@ -224,8 +220,6 @@ READ_HOSTS chỉ kiểm soát máy chủ đọc HTML. Trình duyệt vẫn kết
 **Tùy biến giao diện và nguồn riêng**
 
 - Trong `public/app.js`, tìm `function extract` để chỉnh vùng đọc, thẻ ảnh và thuộc tính lazy-load. Dùng trang thử chứa thẻ img hoặc video có src. Tránh chép script bên ngoài vào giao diện.
-- Tìm `const episodes`, `function series` và `const example` để thay danh sách mã, cách tạo URL và phim mặc định. Các mã hiện tại dành riêng cho trình phát mẫu. Khi đổi nhà cung cấp, dùng địa chỉ nhúng chính thức của họ, không ghép mã từ hệ thống khác.
-- Trong public/index.html và public/app.js, tìm thêm `10107`, tên phim, `21 tập`, `/ 21`, `ep<=11`, `i<11`, `moviekhhd.biz` để sửa đường dẫn, tiêu đề, số tập và ranh giới hai phần. Với video riêng có URL MP4 hoặc HLS trực tiếp, có thể dán vào Xem phim mà không sửa mã.
 - Giữ giới hạn sandbox. Không cấp quyền mở popup hoặc điều hướng trang cha chỉ để xử lý lỗi phát. Khi thay mã, build lại theo mục 10.
 
 ## 9. Xử lý lỗi
@@ -238,7 +232,7 @@ READ_HOSTS chỉ kiểm soát máy chủ đọc HTML. Trình duyệt vẫn kết
 | /read trả 403 | Kiểm tra tên miền chính xác, READ_HOSTS và HTTPS. Tạo lại container sau khi sửa .env |
 | /read trả 404 | Kiểm tra proxy có chuyển header X-Maay và giữ query string không |
 | /read trả 429, 502 hoặc 504 | Lần lượt là đang bận, lỗi nguồn hoặc quá thời gian. Dùng URL đích cuối, kiểm tra DNS và loại nội dung |
-| Danh sách tập hiện nhưng khung đen | Thử cả hai chế độ, thử một tệp MP4 của bạn rồi so sánh trên cùng iPhone với Wi-Fi và 4G/5G. Nếu MP4 chạy, cần kiểm tra nguồn nhúng riêng |
+| Khung nhúng bị đen | Thử một tệp MP4 của bạn rồi so sánh trên cùng iPhone với Wi-Fi và 4G/5G. Nếu MP4 chạy, cần kiểm tra nguồn nhúng riêng |
 | Có quảng cáo che Play | Dùng nút Đóng của Maay. Không cấp quyền thông báo, không tắt bảo vệ trình duyệt |
 | Thấy bản cũ sau cập nhật | Kiểm tra tên miền, tải lại Safari và kiểm tra image đã được build lại |
 

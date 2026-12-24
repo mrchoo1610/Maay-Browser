@@ -45,10 +45,8 @@ Mở http://127.0.0.1:3000 trên cùng máy. Nhấn Ctrl+C để dừng. Muốn 
 1. **Kiểm tra chức năng cục bộ.** Thử bộ ảnh đánh số và một video MP4 của bạn trước khi thử nguồn ngoài. Tệp cục bộ được trình duyệt mở ngay trên thiết bị.
 2. **Chọn cổng vào.** VPS mới dùng Caddy cho HTTPS và đăng nhập toàn trang, chuyển tiếp đến maay:3000 trong mạng Docker. VPS có proxy dùng mục 7 của hướng dẫn để tránh tranh cổng 80 và 443. Node chạy riêng mặc định chỉ nghe trên loopback và chưa có đăng nhập.
 3. **Giới hạn nguồn.** Để READ_HOSTS trống cho tới khi cần đọc HTML. Máy chủ chỉ lấy HTML tĩnh từ tên miền được phép. Thiết bị tải ảnh, video và iframe trực tiếp nên nguồn ngoài có thể thấy IP. Trang phụ thuộc JavaScript hoặc cookie có thể không đọc được.
-4. **Nghiệm thu.** Kiểm tra truy cập ẩn danh trả 401, đăng nhập đọc được /healthz và /read từ chối nguồn ngoài danh sách. Trên Safari, thêm Maay vào màn hình chính và thử chuyển tập, xoay màn hình và phát MP4. Kiểm tra riêng nguồn nhúng vì /healthz chỉ phản ánh trạng thái Node.
+4. **Nghiệm thu.** Kiểm tra truy cập ẩn danh trả 401, đăng nhập đọc được /healthz và /read từ chối nguồn ngoài danh sách. Trên Safari, thêm Maay vào màn hình chính và thử nhúng trang, xoay màn hình và phát MP4. Kiểm tra riêng nguồn nhúng vì /healthz chỉ phản ánh trạng thái Node.
 
 ## Bảo trì
 
 Chạy `pwsh -File deploy/package.ps1` để tạo dist/Maay-3.1.zip. Khi nâng cấp từ gói gốc, cập nhật cùng lúc giao diện, máy chủ và reverse proxy vì header đã đổi từ X-May sang X-Maay và tên dịch vụ thành maay. Giữ lại cấu hình riêng và volume chứng chỉ cũ nếu đã triển khai trước đó.
-
-Hiện chưa cần cơ sở dữ liệu. Danh sách 21 tập mẫu và quy tắc tạo liên kết còn nằm trong app.js, tên phim và phần nằm trong index.html. Khi thêm bộ phim thứ hai, nên gom thông tin này vào một danh mục dữ liệu và sinh nút chọn tập từ danh mục để tránh sửa nhiều chỗ.
