@@ -4,8 +4,6 @@ services:
     build:
       context: .
       dockerfile: deploy/Dockerfile
-    environment:
-      READ_HOSTS: ${READ_HOSTS:-}
     restart: unless-stopped
     read_only: true
     cap_drop: [ALL]

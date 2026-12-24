@@ -12,3 +12,4 @@ body{width:min(91%,760px);padding-bottom:env(safe-area-inset-bottom)}header b{di
 #msg{line-height:1.5}
 
 .version{justify-content:center;color:#b5c2c2;font-size:13px;margin:28px 0}
+#msg a{color:#bcf6cf}

@@ -1,17 +1,35 @@
 import assert from 'node:assert/strict'
-import {app,publicIP} from '../server/server.mjs'
+import {app,publicIP,readPage} from '../server/server.mjs'
 import {once} from 'node:events'
 for(const addr of ['::1','127.0.0.1','10.0.0.1','192.168.2.1','169.254.169.254','100.64.0.1','172.16.0.5','0.0.0.0','224.0.0.1'])assert.equal(publicIP(addr),false)
 assert(publicIP('1.1.1.1'))
+// Exercise the same DNS and redirect policy without external requests.
+const signal=new AbortController().signal
+const start=new URL('https://reader.example.org/chapter')
+const dns=async host=>host===start.hostname?['1.1.1.1']:['8.8.8.8']
+const calls=[]
+const page=await readPage(start,signal,dns,async (url,signal,ip)=>{
+ calls.push([url.hostname,ip])
+ return calls.length===1?{location:'https://cdn.example.org/story/'}:{html:Buffer.from('<img src="1.jpg">')}
+})
+assert.equal(page.url,'https://cdn.example.org/story/')
+assert.deepEqual(calls,[[start.hostname,'1.1.1.1'],['cdn.example.org','8.8.8.8']])
+await assert.rejects(readPage(start,signal,async()=>['1.1.1.1','10.0.0.1'],()=>assert.fail()),{name:'Error'})
+for(const location of ['http://example.org/','https://127.0.0.1/','https://user@example.org/','https://example.org:8443/','https://router.local/']){
+ let requests=0
+ await assert.rejects(readPage(start,signal,dns,async()=>{requests++;return {location}}))
+ assert.equal(requests,1)
+}
+await assert.rejects(readPage(start,signal,dns,async()=>({location:'/loop'})),/Too many redirects/)
 app.listen(0,'127.0.0.1')
 await once(app,'listening')
 try{
  const get=path=>fetch('http://127.0.0.1:'+app.address().port+path,{headers:{'X-Maay':'1'}})
  const html=await (await get('/')).text()
- assert(html.includes('Maay 3.1.1'))
- assert(html.includes('<footer class="version">Maay v3.1.1</footer>'))
- assert(html.includes('src="/app.js?v=3.1.1"'))
- assert(html.includes('href="/styles.css?v=3.1.1"'))
+ assert(html.includes('Maay 3.2.0'))
+ assert(html.includes('<footer class="version">Maay v3.2.0</footer>'))
+ assert(html.includes('src="/app.js?v=3.2.0"'))
+ assert(html.includes('href="/styles.css?v=3.2.0"'))
  const script=await get('/app.js')
  assert.match(script.headers.get('content-type'),/javascript/)
  const code=await script.text()

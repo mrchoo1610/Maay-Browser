@@ -1,4 +1,4 @@
-# Maay 3.1.1
+# Maay 3.2.0
 
 ## Deploy thủ công trên Linux với Docker Compose v2
 
@@ -25,7 +25,7 @@ node --test
 node server/server.mjs
 ```
 
-Mở http://127.0.0.1:3000 trên cùng máy. Nhấn Ctrl+C để dừng. Muốn bật đọc HTML, sao chép .env.example thành .env, khai báo READ_HOSTS rồi chạy `node --env-file=.env server/server.mjs`.
+Mở http://127.0.0.1:3000 trên cùng máy. Nhấn Ctrl+C để dừng. Dán liên kết chương truyện HTTPS công khai rồi chọn **Mở ngay**.
 
 ## Bố cục dự án
 
@@ -44,9 +44,9 @@ Mở http://127.0.0.1:3000 trên cùng máy. Nhấn Ctrl+C để dừng. Muốn 
 
 1. **Kiểm tra chức năng cục bộ.** Thử bộ ảnh đánh số và một video MP4 của bạn trước khi thử nguồn ngoài. Tệp cục bộ được trình duyệt mở ngay trên thiết bị.
 2. **Chọn cổng vào.** VPS mới dùng Caddy cho HTTPS và đăng nhập toàn trang, chuyển tiếp đến maay:3000 trong mạng Docker. VPS có proxy dùng mục 7 của hướng dẫn để tránh tranh cổng 80 và 443. Node chạy riêng mặc định chỉ nghe trên loopback và chưa có đăng nhập.
-3. **Giới hạn nguồn.** Để READ_HOSTS trống cho tới khi cần đọc HTML. Máy chủ chỉ lấy HTML tĩnh từ tên miền được phép. Thiết bị tải ảnh, video và iframe trực tiếp nên nguồn ngoài có thể thấy IP. Trang phụ thuộc JavaScript hoặc cookie có thể không đọc được.
-4. **Nghiệm thu.** Kiểm tra truy cập ẩn danh trả 401, đăng nhập đọc được /healthz và /read từ chối nguồn ngoài danh sách. Trên Safari, thêm Maay vào màn hình chính và thử nhúng trang, xoay màn hình và phát MP4. Kiểm tra riêng nguồn nhúng vì /healthz chỉ phản ánh trạng thái Node.
+3. **Đọc truyện.** Từ 3.2.0, Maay đọc HTML từ các tên miền HTTPS công khai mà không cần khai báo. READ_HOSTS trong .env cũ không còn giới hạn nguồn. Thiết bị tải ảnh, video và iframe trực tiếp nên nguồn ngoài có thể thấy IP. Trang phụ thuộc JavaScript hoặc cookie có thể không đọc được.
+4. **Nghiệm thu.** Kiểm tra truy cập ẩn danh trả 401, đăng nhập đọc được /healthz và /read từ chối địa chỉ nội bộ. Trên Safari, thêm Maay vào màn hình chính và thử nhúng trang, xoay màn hình và phát MP4. Kiểm tra riêng nguồn nhúng vì /healthz chỉ phản ánh trạng thái Node.
 
 ## Bảo trì
 
-Chạy `pwsh -File deploy/package.ps1` để tạo dist/Maay-3.1.1.zip. Khi nâng cấp từ gói gốc, cập nhật cùng lúc giao diện, máy chủ và reverse proxy vì header đã đổi từ X-May sang X-Maay và tên dịch vụ thành maay. Giữ lại cấu hình riêng và volume chứng chỉ cũ nếu đã triển khai trước đó.
+Chạy `pwsh -File deploy/package.ps1` để tạo dist/Maay-3.2.0.zip. Khi nâng cấp từ gói gốc, cập nhật cùng lúc giao diện, máy chủ và reverse proxy vì header đã đổi từ X-May sang X-Maay và tên dịch vụ thành maay. Giữ lại cấu hình riêng và volume chứng chỉ cũ nếu đã triển khai trước đó.

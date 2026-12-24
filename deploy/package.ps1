@@ -17,4 +17,4 @@ try {
 } finally {
   $zip.Dispose()
 }
-Move-Item -LiteralPath $temp -Destination (Join-Path $dist.FullName 'Maay-3.1.1.zip') -Force
+Move-Item -LiteralPath $temp -Destination (Join-Path $dist.FullName 'Maay-3.2.0.zip') -Force

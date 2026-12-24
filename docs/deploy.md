@@ -1,6 +1,6 @@
-# Maay 3.1.1 • Triển khai trên máy chủ riêng
+# Maay 3.2.0 • Triển khai trên máy chủ riêng
 
-Gói Maay-3.1.1.zip được tạo từ thư mục dự án theo README. Các lệnh bên dưới dùng cấu trúc mới.
+Gói Maay-3.2.0.zip được tạo từ thư mục dự án theo README. Các lệnh bên dưới dùng cấu trúc mới.
 
 Mục tiêu là mở Maay bằng một tên miền HTTPS riêng trên Safari, đăng nhập và thêm vào màn hình chính iPhone. Sau khi triển khai, ứng dụng chạy độc lập với ChatGPT. Máy Windows cá nhân có thể tắt nếu dịch vụ chạy trên VPS.
 
@@ -23,9 +23,9 @@ Mục tiêu là mở Maay bằng một tên miền HTTPS riêng trên Safari, đ
 | `tests/server.test.mjs` | Kiểm thử cục bộ, dùng cổng tạm |
 | `deploy/Dockerfile`, `.dockerignore` | Đóng gói ứng dụng, loại cấu hình riêng khỏi ảnh Docker |
 | `compose.yaml` | Chạy Node.js cùng Caddy |
-| `deploy/Caddyfile.example`, `.env.example` | Mẫu tên miền, xác thực và danh sách nguồn |
+| `deploy/Caddyfile.example`, `.env.example` | Mẫu tên miền, xác thực và cổng |
 
-iPhone kết nối Caddy qua HTTPS. Caddy xác thực người dùng, chuyển tiếp tới dịch vụ `maay:3000`. Máy chủ chỉ trả giao diện và đọc HTML khi bạn cho phép. iPhone tải ảnh, khung phát và video trực tiếp từ bên thứ ba. Nguồn ngoài có thể thấy IP thiết bị.
+iPhone kết nối Caddy qua HTTPS. Caddy xác thực người dùng, chuyển tiếp tới dịch vụ `maay:3000`. Máy chủ chỉ trả giao diện và đọc HTML khi bạn mở một liên kết HTTPS công khai. iPhone tải ảnh, khung phát và video trực tiếp từ bên thứ ba. Nguồn ngoài có thể thấy IP thiết bị.
 
 - Không cần cơ sở dữ liệu, npm install, .NET, Chromium hoặc Playwright. Không có tính năng tải phim về server, xem ngoại tuyến hay đồng bộ lịch sử.
 - Trình đọc lấy ảnh có trong HTML ban đầu. Trang cần JavaScript, cookie đăng nhập hoặc chống tải ngoài có thể không hoạt động.
@@ -38,7 +38,7 @@ Cài [Node.js 24](https://nodejs.org/) và tải ZIP về Downloads. Trong Power
 
 ```powershell
 $destination = Join-Path $HOME "Maay31"
-Expand-Archive -LiteralPath "$HOME\Downloads\Maay-3.1.1.zip" -DestinationPath $destination
+Expand-Archive -LiteralPath "$HOME\Downloads\Maay-3.2.0.zip" -DestinationPath $destination
 Set-Location "$destination\maay"
 node --version
 node tests/server.test.mjs
@@ -70,7 +70,7 @@ Nếu 80 hoặc 443 đã có dịch vụ, giữ nguyên dịch vụ đó và s�
 Từ PowerShell trên máy Windows có tệp ZIP, thay `deploy` và `vps.example.com` bằng tài khoản và địa chỉ SSH của bạn.
 
 ```powershell
-scp "$HOME\Downloads\Maay-3.1.1.zip" deploy@vps.example.com:~/
+scp "$HOME\Downloads\Maay-3.2.0.zip" deploy@vps.example.com:~/
 ssh deploy@vps.example.com
 ```
 
@@ -78,7 +78,7 @@ Trong phiên SSH, giải nén lần đầu vào thư mục mới. Nếu đã có
 
 ```bash
 mkdir -p "$HOME/apps"
-unzip "$HOME/Maay-3.1.1.zip" -d "$HOME/apps"
+unzip "$HOME/Maay-3.2.0.zip" -d "$HOME/apps"
 cd "$HOME/apps/maay"
 cp .env.example .env
 chmod 600 .env
@@ -87,7 +87,7 @@ sudo docker compose build --pull maay
 sudo docker run --rm -v "$PWD:/work:ro" -w /work node:24-alpine node tests/server.test.mjs
 ```
 
-Kết quả kiểm thử mong đợi là `PASS`. Bản mặc định cho phép URL media trực tiếp, nhúng và tệp trên thiết bị. Để đọc từ một trang HTML, thêm nguồn theo mục 8. Nếu có proxy sẵn, chuyển thẳng sang mục 7.
+Kết quả kiểm thử mong đợi là `PASS`. Bản mặc định cho phép URL media trực tiếp, nhúng và tệp trên thiết bị. Xem giới hạn đọc HTML tại mục 8. Nếu có proxy sẵn, chuyển thẳng sang mục 7.
 
 ## 5. Caddy, HTTPS và đăng nhập cho VPS mới
 
@@ -140,10 +140,10 @@ curl -sS -u chung -H 'X-Maay: 1' -o /dev/null -w '%{http_code}\\n' "$BASE/read?h
 
 Mong đợi lần lượt 401, `ok`, JSON có tên Maay và 403. Nếu chưa nhập mật khẩu mà nhận 200 từ trang chính qua curl, kiểm tra xác thực trước khi dùng tiếp.
 
-1. Trên Safari mở `https://maay.example.com/` và đăng nhập. Kiểm tra biểu tượng và tên Maay 3.1.1.
+1. Trên Safari mở `https://maay.example.com/` và đăng nhập. Kiểm tra biểu tượng và tên Maay 3.2.0.
 2. Chọn Chia sẻ → Thêm vào MH chính → bật Mở dưới dạng ứng dụng web nếu có → Thêm. Có thể cần đăng nhập lại lần đầu mở từ biểu tượng.
 3. Mở chế độ Xem phim, chọn tệp MP4 tương thích có sẵn để kiểm tra phát nội bộ trước. Thử xoay ngang và nhúng một trang video của bạn.
-4. Để thử đọc truyện, chọn nhiều ảnh tên 01.jpg, 02.jpg hoặc dùng URL của một chương đã cho phép.
+4. Để thử đọc truyện, chọn nhiều ảnh tên 01.jpg, 02.jpg hoặc dùng URL của một chương HTTPS công khai.
 
 | Đường dẫn sau tên miền | Kết quả |
 |---|---|
@@ -191,31 +191,19 @@ Kiểm tra `sudo nginx -t && sudo systemctl reload nginx`. Đảm bảo host HTT
 
 ### Windows Server có IIS
 
-Chạy Node.js bằng lệnh ở mục 2 trên máy Windows Server. Dùng tài khoản dịch vụ quyền thấp và trình quản lý dịch vụ sẵn có để chạy `node.exe` với đường dẫn tuyệt đối đến `server/server.mjs`, tự khởi động lại sau reboot. Đặt READ_HOSTS ở môi trường tiến trình nếu cần. Tệp .env chỉ được Compose tự đọc trong phương án Docker.
+Chạy Node.js bằng lệnh ở mục 2 trên máy Windows Server. Dùng tài khoản dịch vụ quyền thấp và trình quản lý dịch vụ sẵn có để chạy `node.exe` với đường dẫn tuyệt đối đến `server/server.mjs`, tự khởi động lại sau reboot. Tệp .env chỉ được Compose tự đọc trong phương án Docker.
 
 Nếu IIS đã có ARR và URL Rewrite, bật proxy trong ARR, tạo website riêng với HTTPS binding, bật xác thực cho website và tắt Anonymous Authentication. Tạo inbound rule khớp `(.*)`, action Rewrite tới `http://127.0.0.1:3000/{R:1}`, giữ query string. Bảo đảm header X-Maay được chuyển tiếp. Không đặt thư mục mã nguồn làm thư mục tĩnh công khai. Kiểm tra mục 6 bằng curl.exe. Nhánh IIS là hướng dẫn tích hợp, chưa có tập lệnh tự cài dịch vụ.
 
-## 8. Thêm nguồn và bảo vệ API
+## 8. Đọc trang HTTPS công khai và bảo vệ API
 
-Trên Linux, mở `nano .env`. Ví dụ nếu bạn quản lý hai tên miền sau, đặt một dòng rồi thay bằng tên thật.
-
-```dotenv
-READ_HOSTS=truyen.example.com,www.truyen.example.com
-```
-
-Không thêm giao thức, đường dẫn hay ký tự đại diện. Mỗi tên miền con là một mục riêng. Chỉ cho phép tên miền công khai đáng tin cậy. Để trống nếu chỉ dùng tệp và video trực tiếp.
-
-```bash
-sudo docker compose up -d --force-recreate maay
-```
-
-Nếu dùng mục 7, thêm `-f compose.yaml -f compose.local.yaml` ngay sau `docker compose`. Khi chạy Node trực tiếp, dùng `node --env-file=.env server/server.mjs` sau khi dừng tiến trình cũ.
+Từ bản 3.2.0, Maay không dùng READ_HOSTS, kể cả khi .env cũ có khai báo. Dán URL chương truyện trực tiếp vào ô Đọc truyện. Hãy giới hạn người dùng được truy cập Maay vì họ có thể yêu cầu máy chủ đọc HTML từ nhiều website.
 
 Giao diện gửi GET tới `/read?` kèm URL đã encodeURIComponent và header `X-Maay: 1`. Header này chỉ nhận diện yêu cầu của ứng dụng. Xác thực thực sự được thực hiện tại proxy. Không đưa token hoặc URL có dữ liệu bí mật vào ô nhập vì URL có thể xuất hiện trong log hạ tầng.
 
-Máy chủ kiểm tra danh sách tên miền, chỉ nhận HTTPS cổng mặc định, phân giải IPv4, loại các dải nội bộ phổ biến và dùng địa chỉ đã kiểm tra cho kết nối. Không theo chuyển hướng, không gửi cookie của người xem, chỉ nhận HTML tối đa 5.000.000 byte, giới hạn 12 giây và 5 lượt đọc đồng thời. Nên chặn thêm kết nối từ container tới mạng quản trị và dịch vụ metadata tại firewall hạ tầng. Cấu hình này dành cho sử dụng riêng. Không bỏ đăng nhập hoặc biến /read thành proxy công cộng.
+Máy chủ chỉ nhận tên miền dùng HTTPS cổng mặc định, phân giải IPv4, loại các dải nội bộ phổ biến và dùng địa chỉ đã kiểm tra cho kết nối. Theo tối đa 3 chuyển hướng và kiểm tra lại từng đích, không gửi cookie của người xem, chỉ nhận HTML tối đa 5.000.000 byte, giới hạn 12 giây và 5 lượt đọc đồng thời. Nên chặn thêm kết nối từ container tới mạng quản trị và dịch vụ metadata tại firewall hạ tầng. Cấu hình này dành cho sử dụng riêng. Không bỏ đăng nhập hoặc biến /read thành proxy công cộng.
 
-READ_HOSTS chỉ kiểm soát máy chủ đọc HTML. Trình duyệt vẫn kết nối trực tiếp tới URL ảnh, video hoặc khung nhúng do bạn chọn. Không dùng địa chỉ không đáng tin cậy.
+Trình duyệt vẫn kết nối trực tiếp tới URL ảnh, video hoặc khung nhúng do bạn chọn. Không dùng địa chỉ không đáng tin cậy.
 
 **Tùy biến giao diện và nguồn riêng**
 
@@ -229,7 +217,7 @@ READ_HOSTS chỉ kiểm soát máy chủ đọc HTML. Trình duyệt vẫn kết
 | Trang không vào được | Kiểm tra DNS A/AAAA, TCP 80/443, `sudo docker compose ps` và log Caddy |
 | Hỏi mật khẩu liên tục | Kiểm tra tên tài khoản, hash trong gateway/Caddyfile, tạo lại hash và restart Caddy |
 | 502 ngay tại trang chủ | Kiểm tra log dịch vụ maay, cổng và địa chỉ upstream của proxy |
-| /read trả 403 | Kiểm tra tên miền chính xác, READ_HOSTS và HTTPS. Tạo lại container sau khi sửa .env |
+| /read trả 403 | Kiểm tra URL và các bước chuyển hướng có dùng tên miền HTTPS công khai trên cổng 443 hay không |
 | /read trả 404 | Kiểm tra proxy có chuyển header X-Maay và giữ query string không |
 | /read trả 429, 502 hoặc 504 | Lần lượt là đang bận, lỗi nguồn hoặc quá thời gian. Dùng URL đích cuối, kiểm tra DNS và loại nội dung |
 | Khung nhúng bị đen | Thử một tệp MP4 của bạn rồi so sánh trên cùng iPhone với Wi-Fi và 4G/5G. Nếu MP4 chạy, cần kiểm tra nguồn nhúng riêng |

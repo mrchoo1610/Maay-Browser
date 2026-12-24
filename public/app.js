@@ -19,8 +19,8 @@ $('full').onclick=()=>{if(!movie||$('stage').classList.contains("embedded")){doc
 function extract(html,base){
  const t=document.createElement('template');t.innerHTML=html
  const root=t.content
- root.querySelectorAll('script,iframe,aside,nav,header,footer,.ads,.advertisement,.banner,.ad,[id^="google_ads"]').forEach(n=>n.remove())
- const area=movie?root:root.querySelector('.reading-content,.chapter-content,#chapter-content,.reader-area,#readerarea,.page-chapter,article,main')||root
+ root.querySelectorAll('script,iframe,aside,nav,header,footer,.productafs,.ads,.advertisement,.banner,.ad,[id^="google_ads"]').forEach(n=>n.remove())
+ const area=movie?root:root.querySelector('.reading-content,.chapter-content,#chapter-content,.reader-area,#readerarea,.page-chapter')||root.querySelector('article,main')||root
  let urls=[]
  for(const n of area.querySelectorAll(movie?'video,video source':'img')){
  const raw=['data-original','data-lazy-src','data-src','src'].map(k=>n.getAttribute(k)?.trim()).find(Boolean)
@@ -29,7 +29,7 @@ function extract(html,base){
  }
  return [...new Set(urls)]
 }
-function show(list){
+function show(list,chapterURL){
  if(!list.length)throw Error('Không tìm thấy nội dung trực tiếp. Hãy thử link ảnh, MP4 hoặc tệp trên máy.')
  let token=seq,i=0,stage=$('stage');requestAnimationFrame(()=>$('bar').scrollIntoView())
  $('bar').style.display='flex'
@@ -40,7 +40,17 @@ function show(list){
  for(let src of movie?[list[i]]:list){
  const el=document.createElement(movie?'video':'img')
  if(movie){el.controls=true;el.playsInline=true}else{el.loading='lazy';el.alt='Không tải được ảnh'}
- el.onerror=()=>{if(seq===token&&el.isConnected)$('msg').textContent='Có nội dung không tải được. Nguồn có thể chặn nhúng hoặc định dạng chưa được hỗ trợ.'}
+ el.onerror=()=>{
+  if(seq!==token||!el.isConnected)return
+  const msg=$('msg')
+  msg.textContent='Có nội dung không tải được. Nguồn có thể chặn nhúng hoặc định dạng chưa được hỗ trợ. '
+  if(!movie&&chapterURL){
+   const link=document.createElement('a')
+   link.href=chapterURL;link.rel='noopener noreferrer';link.target='_blank'
+   link.textContent='Mở chương trên trang gốc'
+   msg.append(link)
+  }
+ }
  el.src=src;stage.append(el)
  }
  $('prev').disabled=i===0;$('next').disabled=i===list.length-1
@@ -81,12 +91,13 @@ $('form').onsubmit=async e=>{
  if((movie?/\.(m3u8|mp4|webm|m4v|mov)$/i:/\.(png|jpe?g|webp|gif|avif)$/i).test(u.pathname))return show([u.href])
  $('msg').textContent='Đang lọc nội dung…'
  let r=await fetch('/read?'+encodeURIComponent(u.href),{headers:{'X-Maay':'1'}})
- if(r.status===403)throw Error('Máy chủ chưa cho phép đọc tên miền này. Kiểm tra READ_HOSTS và địa chỉ HTTPS.')
+ if(r.status===403)throw Error('Hãy dùng tên miền HTTPS công khai, không kèm thông tin đăng nhập hoặc cổng riêng.')
  if(!r.ok)throw Error('Không đọc được trang. Hãy dùng URL cuối sau chuyển hướng hoặc link nội dung trực tiếp.')
  let html=await r.text();if(token===seq){
- const items=extract(html,u.href)
+ const chapterURL=r.headers.get('Content-Location')||u.href
+ const items=extract(html,chapterURL)
  if(movie&&!items.length){$('msg').textContent='Không thấy video trực tiếp. Chọn “Nhúng cả trang” để dùng trình phát của nguồn.';return}
- show(items)
+ show(items,chapterURL)
  }
  }catch(err){if(token===seq)$('msg').textContent=err.message}
 }
