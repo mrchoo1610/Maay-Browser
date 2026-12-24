@@ -8,7 +8,7 @@ cd Maay-Browser
 sudo bash deploy.sh
 ```
 
-Script chỉ chạy Maay, đợi kiểm tra sức khỏe thành công rồi in cổng Docker chọn trong khoảng 18310–18399. Truy cập bằng IP máy chủ và cổng vừa in. Cổng có thể thay đổi khi tạo lại container. Để cố định cổng, dùng `sudo MAAY_PORT=18310 bash deploy.sh`.
+Script chỉ chạy Maay, đợi kiểm tra sức khỏe thành công rồi in địa chỉ truy cập. Cổng mặc định là `18310` và được giữ nguyên khi cập nhật. Nếu cổng đã bị dịch vụ khác chiếm, Docker báo lỗi. Để chỉ cho phép truy cập từ máy chủ, dùng `sudo MAAY_PORT=127.0.0.1:18310 bash deploy.sh`.
 
 Chế độ này mở HTTP trên các giao diện mạng và chưa có đăng nhập. Chỉ cho phép IP tin cậy truy cập. Để cập nhật, chạy `git pull --ff-only && sudo bash deploy.sh` trong thư mục repo.
 

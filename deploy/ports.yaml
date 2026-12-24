@@ -1,4 +1,4 @@
 services:
   maay:
     ports:
-      - "${MAAY_PORT:-18310-18399}:3000"
+      - "${MAAY_PORT:-18310}:3000"
