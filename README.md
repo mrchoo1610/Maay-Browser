@@ -1,4 +1,4 @@
-# Maay 3.4.0
+# Maay 3.5.0
 
 ## Deploy thủ công trên Linux với Docker Compose v2
 
@@ -31,13 +31,15 @@ Mở http://127.0.0.1:3000 trên cùng máy. Nhấn Ctrl+C để dừng. Dán li
 
 Trong **Đọc truyện**, dán URL chương trên truyenqq.com.vn rồi chọn **Mở ngay**. Maay nhúng trang gốc trong khung hạn chế. Cuộn trong khung để ảnh tải dần. Có thể thấy quảng cáo của trang gốc. Nếu trang thay đổi quyền nhúng, khung có thể không hoạt động.
 
-**Lịch sử đọc và xem** lưu tối đa 50 mục trong localStorage của trình duyệt tại địa chỉ Maay hiện tại. Mỗi mục gồm URL đầy đủ hoặc thông tin nhận diện tệp (tên, dung lượng, ngày sửa), thời điểm mở, chế độ và tiến độ. Không lưu nội dung tệp hoặc đồng bộ tiến độ lên máy chủ. Tránh nhập URL chứa thông tin bí mật.
+**Đọc tiếp** hoặc **Xem tiếp** mở lại mục gần nhất. Nút **Dán** chỉ đọc clipboard khi bạn bấm và trình duyệt cho phép. Nếu mở Maay qua HTTP bằng IP máy chủ, có thể cần dán thủ công. Nút **Đến ảnh** chuyển nhanh đến một ảnh trong bộ truyện do Maay hiển thị trực tiếp. Nhấn Esc để thoát chế độ toàn màn hình của Maay.
+
+**Lịch sử đọc và xem** cho phép tìm không dấu theo tên tệp, tên miền, đường dẫn hoặc ghi chú, lọc theo truyện, phim và yêu thích. Chạm ☆ để giữ một mục. Maay lưu 50 mục gần nhất chưa đánh sao và tối đa 50 mục yêu thích trong localStorage của trình duyệt tại địa chỉ Maay hiện tại. Mỗi mục gồm URL đầy đủ hoặc thông tin nhận diện tệp (tên, dung lượng, ngày sửa), thời điểm mở, chế độ và tiến độ. Không lưu nội dung tệp hoặc đồng bộ tiến độ lên máy chủ. Tránh nhập URL chứa thông tin bí mật.
 
 - Truyện ảnh do Maay hiển thị trực tiếp sẽ mở lại ở ảnh và vị trí cuộn đã lưu trong ảnh.
 - Trình phát Maay tự tua tới thời gian đã lưu nếu video hỗ trợ tua. Nhấn phát để xem tiếp. Video đã phát hết sẽ mở lại từ đầu.
 - Với tệp trên máy, chọn lại cùng video hoặc cùng bộ ảnh để tiếp tục.
 - Trang nhúng khác tên miền như TruyenQQ quản lý vùng cuộn và trình phát riêng. Dùng **Ghi mốc** để lưu ghi chú chương, trang hoặc thời gian. Khi mở lại, Maay hiển thị ghi chú để bạn tự tìm đến vị trí đó. Maay chỉ lưu URL đã nhập, không theo dõi chuyển trang bên trong khung.
-- **Xóa** hoặc **Xóa tất cả** xóa cả tiến độ đi kèm.
+- **Xóa** xóa một mục và tiến độ đi kèm. **Xóa tất cả** xóa cả mục yêu thích, kể cả khi đang lọc.
 
 ## Bố cục dự án
 
@@ -61,4 +63,4 @@ Trong **Đọc truyện**, dán URL chương trên truyenqq.com.vn rồi chọn 
 
 ## Bảo trì
 
-Chạy `pwsh -File deploy/package.ps1` để tạo dist/Maay-3.4.0.zip. Khi nâng cấp từ gói gốc, cập nhật cùng lúc giao diện, máy chủ và reverse proxy vì header đã đổi từ X-May sang X-Maay và tên dịch vụ thành maay. Giữ lại cấu hình riêng và volume chứng chỉ cũ nếu đã triển khai trước đó.
+Chạy `pwsh -File deploy/package.ps1` để tạo dist/Maay-3.5.0.zip. Khi nâng cấp từ gói gốc, cập nhật cùng lúc giao diện, máy chủ và reverse proxy vì header đã đổi từ X-May sang X-Maay và tên dịch vụ thành maay. Giữ lại cấu hình riêng và volume chứng chỉ cũ nếu đã triển khai trước đó.

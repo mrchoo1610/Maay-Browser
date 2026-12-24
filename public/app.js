@@ -5,12 +5,13 @@ function reset(){
  stopTracking()
  stopTracking=()=>{}
  $('bookmark').hidden=true
+ $('jump').hidden=true
  $('stage').classList.remove('embedded');document.body.classList.remove("focus");
  seq++;$('stage').replaceChildren();blobs.forEach(x=>URL.revokeObjectURL(x));blobs=[]
  $('bar').style.display='none';$('msg').textContent=''
 }
 function mode(m){
- reset();movie=m;$('embedTools').hidden=!m
+ reset();movie=m;$('embedInfo').hidden=!m;$('embedTools').hidden=!m
  $('film').classList.toggle('on',m);$('book').classList.toggle('on',!m)
  $('title').textContent=m?'Xem phim toàn màn hình':'Đọc liền mạch từng chương'
  $('hint').textContent=m?'Dán link phim, MP4 hoặc HLS. Chọn nhúng cả trang để đổi tập và máy chủ.':'Dán link chương truyện hoặc link ảnh trực tiếp.'
@@ -38,6 +39,13 @@ function show(list,source,chapterURL){
  const entry=remember(source,false)
  let token=seq,i=movie&&Number.isInteger(entry.progress?.index)&&list[entry.progress.index]?entry.progress.index:0,stage=$('stage');requestAnimationFrame(()=>$('bar').scrollIntoView())
  $('bar').style.display='flex'
+ $('jump').hidden=movie||list.length<2
+ $('jump').onclick=()=>{
+  const page=Number(prompt('Đến ảnh số mấy? (1–'+list.length+')'))
+  if(Number.isInteger(page)&&page>=1&&page<=list.length){
+   stage.children[page-1].scrollIntoView({block:'start'})
+  }
+ }
  for(let id of ['minus','plus'])$(id).hidden=movie
  for(let id of ['prev','next'])$(id).hidden=!movie||list.length<2
  function draw(){
@@ -142,7 +150,7 @@ function loadRecent(){
     const u=new URL(item.url)
     return Number.isFinite(item.time)&&((u.protocol==='https:'&&!u.username&&!u.password)||(u.protocol==='file:'&&typeof item.fileName==='string'))
    }catch{return false}
-  }).slice(0,50)
+  }).slice(0,100)
  }catch{return []}
 }
 function saveRecent(items,refresh=true){
@@ -154,11 +162,15 @@ function saveRecent(items,refresh=true){
   $('recentInfo').textContent='Trình duyệt không cho phép cập nhật lịch sử.'
  }
 }
+function trimHistory(items){
+ let count=0
+ return items.filter(item=>item.star||++count<=50)
+}
 function remember(url,embedded){
  const items=loadRecent()
  const old=items.find(item=>item.url===url.href&&item.movie===movie&&item.embedded===embedded)
- const entry={url:url.href,fileName:url.fileName,movie,embedded,time:Date.now(),progress:old?.progress}
- saveRecent([entry,...items.filter(item=>item.url!==entry.url)].slice(0,50))
+ const entry={url:url.href,star:!!items.find(item=>item.url===url.href)?.star,fileName:url.fileName,movie,embedded,time:Date.now(),progress:old?.progress}
+ saveRecent(trimHistory([entry,...items.filter(item=>item.url!==entry.url)]))
  return entry
 }
 function updateProgress(entry,progress){
@@ -169,50 +181,123 @@ function updateProgress(entry,progress){
  saveRecent(items,false)
  const label=progressLabels.get(entry.url)
  if(label)label.textContent=progressText(progress)
+ if(items[0]===saved)$('resumeAt').textContent=progressText(progress)
 }
 const progressLabels=new Map()
+function displayName(item){
+ if(item.fileName)return 'Thiết bị · '+item.fileName
+ const url=new URL(item.url)
+ try{return url.host+decodeURIComponent(url.pathname)}catch{return url.host+url.pathname}
+}
+function reopen(item){
+ mode(!!item.movie)
+ $('recent').open=false
+ if(item.fileName){
+  $('msg').textContent='Chọn lại cùng tệp để tiếp tục: '+item.fileName
+  $('files').click()
+  return
+ }
+ $('url').value=item.url
+ if(item.movie&&item.embedded)embedPage()
+ else $('form').requestSubmit()
+}
+function normalizeQuery(text){
+ return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[-_/]+/g,' ').trim()
+}
+function toggleStar(url){
+ const items=loadRecent()
+ const item=items.find(row=>row.url===url)
+ if(!item)return
+ if(!item.star&&items.filter(row=>row.star).length>=50){
+  $('recentInfo').textContent='Đã đủ 50 mục yêu thích. Bỏ một dấu sao để thêm mục mới.'
+  return
+ }
+ item.star=!item.star
+ const trimmed=trimHistory(items)
+ if(!trimmed.includes(item)&&!confirm('Mục này đã ngoài 50 mục gần nhất. Bỏ sao sẽ xóa cả tiến độ. Tiếp tục?'))return
+ saveRecent(trimmed)
+}
 function renderRecent(){
  const items=loadRecent()
+ const latest=items[0]
+ $('resume').hidden=!latest
+ if(latest){
+  $('resumeKind').textContent=latest.movie?'▶  Xem tiếp':'▤  Đọc tiếp'
+  $('resumeTitle').textContent=displayName(latest)
+  $('resumeAt').textContent=progressText(latest.progress)
+  $('resume').onclick=()=>reopen(latest)
+ }else{
+  $('resume').onclick=null
+  $('resumeTitle').textContent=$('resumeAt').textContent=''
+  $('search').value=''
+  $('filter').value='all'
+ }
+ $('filters').hidden=!items.length
+ const filter=$('filter').value
+ const words=normalizeQuery($('search').value).split(/\s+/)
+ const matches=items.filter(item=>{
+  if(filter==='star'&&!item.star||filter==='book'&&item.movie||filter==='film'&&!item.movie)return false
+  const text=normalizeQuery(displayName(item)+' '+(item.progress?.note||''))
+  return words.every(word=>text.includes(word))
+ })
+ $('emptySearch').hidden=!items.length||!!matches.length
  $('recentCount').textContent='('+items.length+')'
  $('recentInfo').textContent=items.length?recentInfo:'Chưa có liên kết nào trên trình duyệt này.'
  $('clearRecent').hidden=!items.length
  progressLabels.clear()
  $('recentList').replaceChildren()
- for(const item of items){
+ for(const item of matches){
   const row=document.createElement('li')
   const open=document.createElement('button')
   const meta=document.createElement('small')
   const address=document.createElement('span')
   const remove=document.createElement('button')
-  const url=new URL(item.url)
   meta.textContent=(item.movie?'Xem phim':'Đọc truyện')+' · '+new Date(item.time).toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short'})
-  address.textContent=item.fileName?'Thiết bị · '+item.fileName:url.host+url.pathname
+  address.textContent=displayName(item)
   const label=document.createElement('span')
   label.className='progress'
   label.textContent=progressText(item.progress)
   progressLabels.set(item.url,label)
   open.append(meta,address,label)
-  open.onclick=()=>{
-   mode(!!item.movie)
-   if(item.fileName){
-    $('msg').textContent='Chọn lại cùng tệp để tiếp tục: '+item.fileName
-    $('files').click()
-    return
-   }
-   $('url').value=item.url
-   $('recent').open=false
-   if(item.movie&&item.embedded)embedPage()
-   else $('form').requestSubmit()
-  }
+  open.onclick=()=>reopen(item)
+  const star=document.createElement('button')
+  star.className='star'
+  star.textContent=item.star?'★':'☆'
+  star.setAttribute('aria-pressed',String(!!item.star))
+  star.setAttribute('aria-label',(item.star?'Bỏ yêu thích ':'Yêu thích ')+address.textContent)
+  star.onclick=()=>toggleStar(item.url)
   remove.textContent='Xóa'
   remove.setAttribute('aria-label','Xóa '+address.textContent)
-  remove.onclick=()=>saveRecent(loadRecent().filter(other=>other.url!==item.url))
-  row.append(open,remove)
+  remove.onclick=()=>{
+   if(item.star&&!confirm('Xóa mục yêu thích này cùng tiến độ đã lưu?'))return
+   saveRecent(loadRecent().filter(other=>other.url!==item.url))
+  }
+  row.append(open,star,remove)
   $('recentList').append(row)
  }
 }
 $('clearRecent').onclick=()=>{
- if(confirm('Xóa toàn bộ lịch sử Maay trên trình duyệt này?'))saveRecent([])
+ if(confirm('Xóa toàn bộ lịch sử, yêu thích và tiến độ trên trình duyệt này?'))saveRecent([])
 }
 window.addEventListener('storage',e=>{if(!e.key||e.key===recentKey)renderRecent()})
 renderRecent()
+
+$('filter').onchange=renderRecent
+$('search').oninput=renderRecent
+$('paste').onclick=async()=>{
+ const field=$('url')
+ field.focus()
+ field.select()
+ try{
+  const text=(await navigator.clipboard.readText()).trim()
+  const url=new URL(text)
+  if(url.protocol!=='https:'||url.username||url.password)throw Error()
+  field.value=url.href
+  $('msg').textContent='Đã dán liên kết. Chọn Mở ngay để tiếp tục.'
+ }catch{
+  $('msg').textContent='Hãy dán liên kết HTTPS vào ô địa chỉ bằng tay.'
+ }
+}
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&document.body.classList.contains('focus'))$('closeBtn').click()
+})
