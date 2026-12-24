@@ -10,7 +10,9 @@ sudo bash deploy.sh
 
 Script chỉ chạy Maay, đợi kiểm tra sức khỏe thành công rồi in địa chỉ truy cập. Cổng mặc định là `18310` và được giữ nguyên khi cập nhật. Nếu cổng đã bị dịch vụ khác chiếm, Docker báo lỗi. Để chỉ cho phép truy cập từ máy chủ, dùng `sudo MAAY_PORT=127.0.0.1:18310 bash deploy.sh`.
 
-Chế độ này mở HTTP trên các giao diện mạng và chưa có đăng nhập. Chỉ cho phép IP tin cậy truy cập. Để cập nhật, chạy `git pull --ff-only && sudo bash deploy.sh` trong thư mục repo.
+Để cập nhật, chạy `sudo bash deploy.sh` trong thư mục repo. Script tự chạy `git pull --ff-only origin main` trước khi build. Nếu pull thất bại hoặc đang ở nhánh khác, script dừng trước khi gọi Docker. Bản ZIP không có .git nên chỉ build mã đã giải nén.
+
+Chế độ này mở HTTP trên các giao diện mạng và chưa có đăng nhập. Chỉ cho phép IP tin cậy truy cập.
 
 Ứng dụng web cá nhân để đọc truyện và xem video trên máy tính hoặc iPhone. Giữ phiên bản 3.1 của gói gốc.
 
