@@ -1,0 +1,32 @@
+name: maay
+services:
+  maay:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    environment:
+      READ_HOSTS: ${READ_HOSTS:-}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      maay:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./gateway:/etc/caddy:ro
+      - data:/data
+      - config:/config
+volumes:
+  data:
+  config:

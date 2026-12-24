@@ -1,0 +1,17 @@
+{
+  "name": "Maay – Đọc truyện và xem phim",
+  "short_name": "Maay",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "theme_color": "#101315",
+  "background_color": "#101315",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

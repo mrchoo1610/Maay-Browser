@@ -1,0 +1,4 @@
+services:
+  maay:
+    ports:
+      - "${MAAY_PORT:-18310-18399}:3000"

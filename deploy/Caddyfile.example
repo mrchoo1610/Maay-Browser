@@ -1,0 +1,8 @@
+maay.example.com {
+	basic_auth {
+		chung REPLACE_WITH_BCRYPT
+	}
+	reverse_proxy maay:3000 {
+		header_up -Authorization
+	}
+}
