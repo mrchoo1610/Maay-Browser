@@ -1,6 +1,6 @@
 <!doctype html><html lang=vi><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><title>Maay · Đọc và xem</title>
-<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Maay"><meta name="theme-color" content="#101315"><link rel="stylesheet" href="/styles.css?v=3.3.0">
-<header><b><img src="/icon.png" alt="">Maay 3.3.0</b><span>✓ Chặn cửa sổ bật lên</span></header>
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Maay"><meta name="theme-color" content="#101315"><link rel="stylesheet" href="/styles.css?v=3.4.0">
+<header><b><img src="/icon.png" alt="">Maay 3.4.0</b><span>✓ Chặn cửa sổ bật lên</span></header>
 <section><nav><button id=book class=on>▤　Đọc truyện</button><button id=film>▶　Xem phim</button></nav>
 <h1 id=title>Đọc liền mạch từng chương</h1>
 <p id=hint>Dán link chương truyện hoặc link ảnh trực tiếp.</p>
@@ -9,15 +9,16 @@
 <footer><label for=files id=pick>Chọn ảnh từ thiết bị</label><input hidden type=file multiple accept="image/*" id=files><small>Chế độ nhúng cho phép mã trang chạy trong khung hạn chế.</small></footer>
 </section>
 <p id=msg role=status>Hỗ trợ trang HTTPS có sẵn nội dung trong HTML.</p>
-<footer id=bar hidden style="display:none"><button id=minus>−</button><button id=plus>+</button><button id=full>⛶ Toàn màn hình</button><button id=prev>Trước</button><button id=next>Tiếp</button><button id=closeBtn>Đóng</button></footer>
+<footer id=bar hidden style="display:none"><button id=minus>−</button><button id=plus>+</button><button id=full>⛶ Toàn màn hình</button><button id=prev>Trước</button><button id=next>Tiếp</button><button id="bookmark" hidden>Ghi mốc</button><button id=closeBtn>Đóng</button></footer>
 <main id=stage></main>
 <details id="recent">
 <summary>Lịch sử đọc và xem <span id="recentCount"></span></summary>
-<div class="recentHead"><small id="recentInfo">Lưu tối đa 50 liên kết trên trình duyệt này.</small>
+<div class="recentHead"><small id="recentInfo">Lưu tối đa 50 mục trên trình duyệt này.</small>
 <button id="clearRecent" hidden>Xóa tất cả</button></div>
 <ul id="recentList"></ul>
 </details>
 <details><summary>Cài Maay trên iPhone</summary><p>Trong Safari, chạm Chia sẻ → Thêm vào MH chính. Bật Mở dưới dạng ứng dụng web nếu có, rồi chạm Thêm.</p></details>
 <details><summary>Nguồn nào được hỗ trợ?</summary><p>Dùng link HTTPS công khai. Truyện TruyenQQ mở trong khung trang gốc. Với trang cần lọc nội dung, Maay gửi địa chỉ trang đến máy chủ để lấy HTML, rồi chỉ hiển thị ảnh hoặc video. Tệp bạn chọn được mở ngay trên thiết bị.</p><p>Trang cần đăng nhập, JavaScript, trình phát nhúng hoặc chống tải ngoài có thể không hoạt động. Quảng cáo ghép vào phim và một số ảnh quảng cáo vẫn có thể xuất hiện.</p></details>
-<footer class="version">Maay v3.3.0</footer>
-<script src="/app.js?v=3.3.0"></script></html>
+<footer class="version">Maay v3.4.0</footer>
+<script src="/progress.js?v=3.4.0"></script>
+<script src="/app.js?v=3.4.0"></script></html>

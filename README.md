@@ -1,4 +1,4 @@
-# Maay 3.3.0
+# Maay 3.4.0
 
 ## Deploy thủ công trên Linux với Docker Compose v2
 
@@ -31,7 +31,13 @@ Mở http://127.0.0.1:3000 trên cùng máy. Nhấn Ctrl+C để dừng. Dán li
 
 Trong **Đọc truyện**, dán URL chương trên truyenqq.com.vn rồi chọn **Mở ngay**. Maay nhúng trang gốc trong khung hạn chế. Cuộn trong khung để ảnh tải dần. Có thể thấy quảng cáo của trang gốc. Nếu trang thay đổi quyền nhúng, khung có thể không hoạt động.
 
-**Lịch sử đọc và xem** lưu tối đa 50 URL đầy đủ, thời điểm mở và chế độ đọc hoặc xem trong localStorage của trình duyệt tại địa chỉ Maay hiện tại. Không đồng bộ giữa thiết bị. Không lưu tệp trên máy hay các liên kết điều hướng bên trong khung trang ngoài. Tránh nhập URL chứa thông tin bí mật. Chọn một dòng để mở lại, **Xóa** để bỏ từng dòng hoặc **Xóa tất cả** để xóa lịch sử Maay.
+**Lịch sử đọc và xem** lưu tối đa 50 mục trong localStorage của trình duyệt tại địa chỉ Maay hiện tại. Mỗi mục gồm URL đầy đủ hoặc thông tin nhận diện tệp (tên, dung lượng, ngày sửa), thời điểm mở, chế độ và tiến độ. Không lưu nội dung tệp hoặc đồng bộ tiến độ lên máy chủ. Tránh nhập URL chứa thông tin bí mật.
+
+- Truyện ảnh do Maay hiển thị trực tiếp sẽ mở lại ở ảnh và vị trí cuộn đã lưu trong ảnh.
+- Trình phát Maay tự tua tới thời gian đã lưu nếu video hỗ trợ tua. Nhấn phát để xem tiếp. Video đã phát hết sẽ mở lại từ đầu.
+- Với tệp trên máy, chọn lại cùng video hoặc cùng bộ ảnh để tiếp tục.
+- Trang nhúng khác tên miền như TruyenQQ quản lý vùng cuộn và trình phát riêng. Dùng **Ghi mốc** để lưu ghi chú chương, trang hoặc thời gian. Khi mở lại, Maay hiển thị ghi chú để bạn tự tìm đến vị trí đó. Maay chỉ lưu URL đã nhập, không theo dõi chuyển trang bên trong khung.
+- **Xóa** hoặc **Xóa tất cả** xóa cả tiến độ đi kèm.
 
 ## Bố cục dự án
 
@@ -55,4 +61,4 @@ Trong **Đọc truyện**, dán URL chương trên truyenqq.com.vn rồi chọn 
 
 ## Bảo trì
 
-Chạy `pwsh -File deploy/package.ps1` để tạo dist/Maay-3.3.0.zip. Khi nâng cấp từ gói gốc, cập nhật cùng lúc giao diện, máy chủ và reverse proxy vì header đã đổi từ X-May sang X-Maay và tên dịch vụ thành maay. Giữ lại cấu hình riêng và volume chứng chỉ cũ nếu đã triển khai trước đó.
+Chạy `pwsh -File deploy/package.ps1` để tạo dist/Maay-3.4.0.zip. Khi nâng cấp từ gói gốc, cập nhật cùng lúc giao diện, máy chủ và reverse proxy vì header đã đổi từ X-May sang X-Maay và tên dịch vụ thành maay. Giữ lại cấu hình riêng và volume chứng chỉ cũ nếu đã triển khai trước đó.

@@ -1,6 +1,10 @@
 const $=id=>document.getElementById(id)
 let movie=false,seq=0,blobs=[],width=innerWidth
+let stopTracking=()=>{}
 function reset(){
+ stopTracking()
+ stopTracking=()=>{}
+ $('bookmark').hidden=true
  $('stage').classList.remove('embedded');document.body.classList.remove("focus");
  seq++;$('stage').replaceChildren();blobs.forEach(x=>URL.revokeObjectURL(x));blobs=[]
  $('bar').style.display='none';$('msg').textContent=''
@@ -29,13 +33,15 @@ function extract(html,base){
  }
  return [...new Set(urls)]
 }
-function show(list,chapterURL){
+function show(list,source,chapterURL){
  if(!list.length)throw Error('Không tìm thấy nội dung trực tiếp. Hãy thử link ảnh, MP4 hoặc tệp trên máy.')
- let token=seq,i=0,stage=$('stage');requestAnimationFrame(()=>$('bar').scrollIntoView())
+ const entry=remember(source,false)
+ let token=seq,i=movie&&Number.isInteger(entry.progress?.index)&&list[entry.progress.index]?entry.progress.index:0,stage=$('stage');requestAnimationFrame(()=>$('bar').scrollIntoView())
  $('bar').style.display='flex'
  for(let id of ['minus','plus'])$(id).hidden=movie
  for(let id of ['prev','next'])$(id).hidden=!movie||list.length<2
  function draw(){
+ stopTracking()
  stage.replaceChildren();$('msg').textContent=movie?'Video '+(i+1)+' / '+list.length:list.length+' ảnh · Cuộn xuống để đọc'
  for(let src of movie?[list[i]]:list){
  const el=document.createElement(movie?'video':'img')
@@ -53,12 +59,20 @@ function show(list,chapterURL){
  }
  el.src=src;stage.append(el)
  }
+ stopTracking=trackProgress(stage,movie,i,entry.progress,p=>updateProgress(entry,p))
  $('prev').disabled=i===0;$('next').disabled=i===list.length-1
  }
  $('prev').onclick=()=>{i--;draw()};$('next').onclick=()=>{i++;draw()};draw()
 }
 $('files').onchange=e=>{
- reset();blobs=Array.from(e.target.files).sort((a,b)=>a.name.localeCompare(b.name,'vi',{numeric:true})).map(f=>URL.createObjectURL(f));e.target.value='';if(blobs.length)show(blobs)
+ const files=Array.from(e.target.files).sort((a,b)=>a.name.localeCompare(b.name,'vi',{numeric:true}))
+ if(!files.length)return
+ reset()
+ const first=files[0],last=files.at(-1)
+ const key=JSON.stringify([first.name,last.name,files.length,first.lastModified,files.reduce((sum,f)=>sum+f.size,0)])
+ blobs=files.map(f=>URL.createObjectURL(f))
+ e.target.value=''
+ show(blobs,{href:'file:///maay/'+encodeURIComponent(key),fileName:first.name})
 }
 function isTruyenQQ(u){
  return ['truyenqq.com.vn','www.truyenqq.com.vn'].includes(u.hostname)&&!u.port
@@ -77,9 +91,19 @@ function embedPage(){
  f.allow='fullscreen; picture-in-picture'
  f.allowFullscreen=true
  f.referrerPolicy='no-referrer'
- remember(u,true)
+ const entry=remember(u,true)
  f.src=u.href
  $('msg').textContent=movie?u.hostname+' · Chọn tập và máy chủ trong khung. Khung chặn mở tab và chuyển trang chính, nhưng vẫn có thể hiện quảng cáo bên trong. Nếu khung trống, nguồn có thể từ chối nhúng.': 'TruyenQQ · Cuộn trong khung để đọc truyện. Trang gốc có thể hiển thị quảng cáo.'
+ const message=$('msg').textContent
+ const showNote=()=>{$('msg').textContent=message+(entry.progress?.note?' · Mốc đã lưu: '+entry.progress.note:' · Dùng Ghi mốc để lưu vị trí thủ công.')}
+ showNote()
+ $('bookmark').hidden=false
+ $('bookmark').onclick=()=>{
+  const note=prompt(movie?'Ghi tập và thời gian đã xem (ví dụ: Tập 2, 12:35)':'Ghi chương và vị trí đã đọc (ví dụ: Chương 1, trang 12)',entry.progress?.note||'')
+  if(note===null)return
+  updateProgress(entry,{note:note.trim().slice(0,120)})
+  showNote()
+ }
  for(const k of ['prev','next','minus','plus'])$(k).hidden=true
  $('bar').style.display='flex'
  $('stage').classList.add('embedded');$('stage').append(f)
@@ -93,7 +117,7 @@ $('form').onsubmit=async e=>{
  if(u.protocol!=='https:'||u.username||u.password)throw Error('Hãy dùng link HTTPS công khai.')
  if(!movie&&isTruyenQQ(u)&&!/\.(png|jpe?g|webp|gif|avif)$/i.test(u.pathname))return embedPage()
  if(movie&&u.hostname==='moviekhhd.biz'&&u.pathname==='/watch')return embedPage()
- if((movie?/\.(m3u8|mp4|webm|m4v|mov)$/i:/\.(png|jpe?g|webp|gif|avif)$/i).test(u.pathname)){show([u.href]);remember(u,false);return}
+ if((movie?/\.(m3u8|mp4|webm|m4v|mov)$/i:/\.(png|jpe?g|webp|gif|avif)$/i).test(u.pathname)){show([u.href],u);return}
  $('msg').textContent='Đang lọc nội dung…'
  let r=await fetch('/read?'+encodeURIComponent(u.href),{headers:{'X-Maay':'1'}})
  if(r.status===403)throw Error('Hãy dùng tên miền HTTPS công khai, không kèm thông tin đăng nhập hoặc cổng riêng.')
@@ -102,8 +126,7 @@ $('form').onsubmit=async e=>{
  const chapterURL=r.headers.get('Content-Location')||u.href
  const items=extract(html,chapterURL)
  if(movie&&!items.length){$('msg').textContent='Không thấy video trực tiếp. Chọn “Nhúng cả trang” để dùng trình phát của nguồn.';return}
- show(items,chapterURL)
- remember(u,false)
+ show(items,u,chapterURL)
  }
  }catch(err){if(token===seq)$('msg').textContent=err.message}
 }
@@ -117,29 +140,43 @@ function loadRecent(){
   return saved.filter(item=>{
    try{
     const u=new URL(item.url)
-    return u.protocol==='https:'&&!u.username&&!u.password&&Number.isFinite(item.time)
+    return Number.isFinite(item.time)&&((u.protocol==='https:'&&!u.username&&!u.password)||(u.protocol==='file:'&&typeof item.fileName==='string'))
    }catch{return false}
   }).slice(0,50)
  }catch{return []}
 }
-function saveRecent(items){
+function saveRecent(items,refresh=true){
  try{
   if(items.length)localStorage.setItem(recentKey,JSON.stringify(items))
   else localStorage.removeItem(recentKey)
-  renderRecent()
+  if(refresh)renderRecent()
  }catch{
   $('recentInfo').textContent='Trình duyệt không cho phép cập nhật lịch sử.'
  }
 }
 function remember(url,embedded){
- const entry={url:url.href,movie,embedded,time:Date.now()}
- saveRecent([entry,...loadRecent().filter(item=>item.url!==entry.url)].slice(0,50))
+ const items=loadRecent()
+ const old=items.find(item=>item.url===url.href&&item.movie===movie&&item.embedded===embedded)
+ const entry={url:url.href,fileName:url.fileName,movie,embedded,time:Date.now(),progress:old?.progress}
+ saveRecent([entry,...items.filter(item=>item.url!==entry.url)].slice(0,50))
+ return entry
 }
+function updateProgress(entry,progress){
+ const items=loadRecent()
+ const saved=items.find(item=>item.url===entry.url&&item.time===entry.time)
+ if(!saved)return
+ saved.progress=entry.progress=progress
+ saveRecent(items,false)
+ const label=progressLabels.get(entry.url)
+ if(label)label.textContent=progressText(progress)
+}
+const progressLabels=new Map()
 function renderRecent(){
  const items=loadRecent()
  $('recentCount').textContent='('+items.length+')'
  $('recentInfo').textContent=items.length?recentInfo:'Chưa có liên kết nào trên trình duyệt này.'
  $('clearRecent').hidden=!items.length
+ progressLabels.clear()
  $('recentList').replaceChildren()
  for(const item of items){
   const row=document.createElement('li')
@@ -149,10 +186,19 @@ function renderRecent(){
   const remove=document.createElement('button')
   const url=new URL(item.url)
   meta.textContent=(item.movie?'Xem phim':'Đọc truyện')+' · '+new Date(item.time).toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short'})
-  address.textContent=url.host+url.pathname
-  open.append(meta,address)
+  address.textContent=item.fileName?'Thiết bị · '+item.fileName:url.host+url.pathname
+  const label=document.createElement('span')
+  label.className='progress'
+  label.textContent=progressText(item.progress)
+  progressLabels.set(item.url,label)
+  open.append(meta,address,label)
   open.onclick=()=>{
    mode(!!item.movie)
+   if(item.fileName){
+    $('msg').textContent='Chọn lại cùng tệp để tiếp tục: '+item.fileName
+    $('files').click()
+    return
+   }
    $('url').value=item.url
    $('recent').open=false
    if(item.movie&&item.embedded)embedPage()

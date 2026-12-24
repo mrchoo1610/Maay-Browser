@@ -1,6 +1,6 @@
-# Maay 3.3.0 • Triển khai trên máy chủ riêng
+# Maay 3.4.0 • Triển khai trên máy chủ riêng
 
-Gói Maay-3.3.0.zip được tạo từ thư mục dự án theo README. Các lệnh bên dưới dùng cấu trúc mới.
+Gói Maay-3.4.0.zip được tạo từ thư mục dự án theo README. Các lệnh bên dưới dùng cấu trúc mới.
 
 Mục tiêu là mở Maay bằng một tên miền HTTPS riêng trên Safari, đăng nhập và thêm vào màn hình chính iPhone. Sau khi triển khai, ứng dụng chạy độc lập với ChatGPT. Máy Windows cá nhân có thể tắt nếu dịch vụ chạy trên VPS.
 
@@ -38,7 +38,7 @@ Cài [Node.js 24](https://nodejs.org/) và tải ZIP về Downloads. Trong Power
 
 ```powershell
 $destination = Join-Path $HOME "Maay31"
-Expand-Archive -LiteralPath "$HOME\Downloads\Maay-3.3.0.zip" -DestinationPath $destination
+Expand-Archive -LiteralPath "$HOME\Downloads\Maay-3.4.0.zip" -DestinationPath $destination
 Set-Location "$destination\maay"
 node --version
 node tests/server.test.mjs
@@ -70,7 +70,7 @@ Nếu 80 hoặc 443 đã có dịch vụ, giữ nguyên dịch vụ đó và s�
 Từ PowerShell trên máy Windows có tệp ZIP, thay `deploy` và `vps.example.com` bằng tài khoản và địa chỉ SSH của bạn.
 
 ```powershell
-scp "$HOME\Downloads\Maay-3.3.0.zip" deploy@vps.example.com:~/
+scp "$HOME\Downloads\Maay-3.4.0.zip" deploy@vps.example.com:~/
 ssh deploy@vps.example.com
 ```
 
@@ -78,7 +78,7 @@ Trong phiên SSH, giải nén lần đầu vào thư mục mới. Nếu đã có
 
 ```bash
 mkdir -p "$HOME/apps"
-unzip "$HOME/Maay-3.3.0.zip" -d "$HOME/apps"
+unzip "$HOME/Maay-3.4.0.zip" -d "$HOME/apps"
 cd "$HOME/apps/maay"
 cp .env.example .env
 chmod 600 .env
@@ -140,7 +140,7 @@ curl -sS -u chung -H 'X-Maay: 1' -o /dev/null -w '%{http_code}\\n' "$BASE/read?h
 
 Mong đợi lần lượt 401, `ok`, JSON có tên Maay và 403. Nếu chưa nhập mật khẩu mà nhận 200 từ trang chính qua curl, kiểm tra xác thực trước khi dùng tiếp.
 
-1. Trên Safari mở `https://maay.example.com/` và đăng nhập. Kiểm tra biểu tượng và tên Maay 3.3.0.
+1. Trên Safari mở `https://maay.example.com/` và đăng nhập. Kiểm tra biểu tượng và tên Maay 3.4.0.
 2. Chọn Chia sẻ → Thêm vào MH chính → bật Mở dưới dạng ứng dụng web nếu có → Thêm. Có thể cần đăng nhập lại lần đầu mở từ biểu tượng.
 3. Mở chế độ Xem phim, chọn tệp MP4 tương thích có sẵn để kiểm tra phát nội bộ trước. Thử xoay ngang và nhúng một trang video của bạn.
 4. Để thử đọc truyện, chọn nhiều ảnh tên 01.jpg, 02.jpg hoặc dùng URL của một chương HTTPS công khai.

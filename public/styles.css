@@ -23,3 +23,4 @@ body{width:min(91%,760px);padding-bottom:env(safe-area-inset-bottom)}header b{di
 #recentList button:first-child{flex:1;min-width:0;text-align:left;background:none;color:#f2f3eb}
 #recentList span{display:block;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
 #recentList small{font-weight:400}
+#recentList .progress{color:#bcf6cf;font-size:13px;font-weight:400;white-space:normal;overflow-wrap:anywhere}

@@ -6,7 +6,7 @@ import {isIPv4} from 'node:net'
 import {pathToFileURL} from 'node:url'
 
 const assets=new Map()
-for(const [name,type] of Object.entries({'app.js':'text/javascript; charset=utf-8','styles.css':'text/css; charset=utf-8','index.html':'text/html; charset=utf-8','manifest.webmanifest':'application/manifest+json','icon.png':'image/png'})){
+for(const [name,type] of Object.entries({'progress.js':'text/javascript; charset=utf-8','app.js':'text/javascript; charset=utf-8','styles.css':'text/css; charset=utf-8','index.html':'text/html; charset=utf-8','manifest.webmanifest':'application/manifest+json','icon.png':'image/png'})){
  assets.set(name==='index.html'?'/':'/'+name,[type,readFileSync(new URL("../public/"+name,import.meta.url))])
 }
 class BlockedSource extends Error {}
