@@ -1,4 +1,4 @@
-# Maay 3.1
+# Maay 3.1.1
 
 ## Deploy thủ công trên Linux với Docker Compose v2
 
@@ -14,7 +14,7 @@ Script chỉ chạy Maay, đợi kiểm tra sức khỏe thành công rồi in �
 
 Chế độ này mở HTTP trên các giao diện mạng và chưa có đăng nhập. Chỉ cho phép IP tin cậy truy cập.
 
-Ứng dụng web cá nhân để đọc truyện và xem video trên máy tính hoặc iPhone. Giữ phiên bản 3.1 của gói gốc.
+Ứng dụng web cá nhân để đọc truyện và xem video trên máy tính hoặc iPhone.
 
 ## Chạy thử với Node.js 24
 
@@ -49,4 +49,4 @@ Mở http://127.0.0.1:3000 trên cùng máy. Nhấn Ctrl+C để dừng. Muốn 
 
 ## Bảo trì
 
-Chạy `pwsh -File deploy/package.ps1` để tạo dist/Maay-3.1.zip. Khi nâng cấp từ gói gốc, cập nhật cùng lúc giao diện, máy chủ và reverse proxy vì header đã đổi từ X-May sang X-Maay và tên dịch vụ thành maay. Giữ lại cấu hình riêng và volume chứng chỉ cũ nếu đã triển khai trước đó.
+Chạy `pwsh -File deploy/package.ps1` để tạo dist/Maay-3.1.1.zip. Khi nâng cấp từ gói gốc, cập nhật cùng lúc giao diện, máy chủ và reverse proxy vì header đã đổi từ X-May sang X-Maay và tên dịch vụ thành maay. Giữ lại cấu hình riêng và volume chứng chỉ cũ nếu đã triển khai trước đó.

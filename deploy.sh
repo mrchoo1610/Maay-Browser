@@ -23,5 +23,14 @@ fi
 
 compose=(docker compose -p maay-browser -f compose.yaml -f deploy/ports.yaml)
 "${compose[@]}" up -d --build --no-deps --wait --wait-timeout 90 maay
+"${compose[@]}" exec -T maay node --input-type=module -e '
+  import {readFileSync} from "node:fs"
+  const response = await fetch("http://127.0.0.1:3000/", {signal: AbortSignal.timeout(5000)})
+  const html = Buffer.from(await response.arrayBuffer())
+  if (!response.ok || !html.equals(readFileSync(0))) {
+    throw Error("Giao diện trong container khác với public/index.html vừa build.")
+  }
+  console.log("Đã xác minh giao diện:", html.toString().match(/<footer class="version">([^<]+)/)?.[1])
+' < public/index.html
 address=$("${compose[@]}" port maay 3000)
 echo "Maay OK — http://<IP-server>:${address##*:}"
