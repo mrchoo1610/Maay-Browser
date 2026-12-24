@@ -13,3 +13,13 @@ body{width:min(91%,760px);padding-bottom:env(safe-area-inset-bottom)}header b{di
 
 .version{justify-content:center;color:#b5c2c2;font-size:13px;margin:28px 0}
 #msg a{color:#bcf6cf}
+#recent{border-block:1px solid #30383a;padding:15px 0}
+#recentCount{color:#b5c2c2}
+.recentHead,#recentList li{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.recentHead{margin:12px 0 4px}
+#recentList{list-style:none;padding:0;margin:0;max-height:45dvh;overflow:auto}
+#recentList li{border-top:1px solid #30383a}
+#recent button{font-size:14px;color:#ffb5af;padding:10px;white-space:nowrap}
+#recentList button:first-child{flex:1;min-width:0;text-align:left;background:none;color:#f2f3eb}
+#recentList span{display:block;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+#recentList small{font-weight:400}

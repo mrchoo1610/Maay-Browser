@@ -1,4 +1,4 @@
-# Maay 3.2.0
+# Maay 3.3.0
 
 ## Deploy thủ công trên Linux với Docker Compose v2
 
@@ -27,6 +27,12 @@ node server/server.mjs
 
 Mở http://127.0.0.1:3000 trên cùng máy. Nhấn Ctrl+C để dừng. Dán liên kết chương truyện HTTPS công khai rồi chọn **Mở ngay**.
 
+## Đọc TruyenQQ và mở lại trang gần đây
+
+Trong **Đọc truyện**, dán URL chương trên truyenqq.com.vn rồi chọn **Mở ngay**. Maay nhúng trang gốc trong khung hạn chế. Cuộn trong khung để ảnh tải dần. Có thể thấy quảng cáo của trang gốc. Nếu trang thay đổi quyền nhúng, khung có thể không hoạt động.
+
+**Lịch sử đọc và xem** lưu tối đa 50 URL đầy đủ, thời điểm mở và chế độ đọc hoặc xem trong localStorage của trình duyệt tại địa chỉ Maay hiện tại. Không đồng bộ giữa thiết bị. Không lưu tệp trên máy hay các liên kết điều hướng bên trong khung trang ngoài. Tránh nhập URL chứa thông tin bí mật. Chọn một dòng để mở lại, **Xóa** để bỏ từng dòng hoặc **Xóa tất cả** để xóa lịch sử Maay.
+
 ## Bố cục dự án
 
 | Vị trí | Trách nhiệm |
@@ -49,4 +55,4 @@ Mở http://127.0.0.1:3000 trên cùng máy. Nhấn Ctrl+C để dừng. Dán li
 
 ## Bảo trì
 
-Chạy `pwsh -File deploy/package.ps1` để tạo dist/Maay-3.2.0.zip. Khi nâng cấp từ gói gốc, cập nhật cùng lúc giao diện, máy chủ và reverse proxy vì header đã đổi từ X-May sang X-Maay và tên dịch vụ thành maay. Giữ lại cấu hình riêng và volume chứng chỉ cũ nếu đã triển khai trước đó.
+Chạy `pwsh -File deploy/package.ps1` để tạo dist/Maay-3.3.0.zip. Khi nâng cấp từ gói gốc, cập nhật cùng lúc giao diện, máy chủ và reverse proxy vì header đã đổi từ X-May sang X-Maay và tên dịch vụ thành maay. Giữ lại cấu hình riêng và volume chứng chỉ cũ nếu đã triển khai trước đó.
